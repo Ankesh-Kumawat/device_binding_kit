@@ -2,6 +2,9 @@ import '../core/models/device_metadata.dart';
 
 /// Contract for retrieving a hardware identifier and platform slot name.
 abstract class DeviceIdProvider {
+  /// Creates a [DeviceIdProvider].
+  const DeviceIdProvider();
+
   /// Returns the unique hardware device identifier for the current platform.
   Future<String> getDeviceId();
 

@@ -109,10 +109,10 @@ class _FakeDeviceIdProvider implements DeviceIdProvider {
 
   @override
   Future<DeviceMetadata> getMetadata() async => const DeviceMetadata(
-        brand: 'TestBrand',
-        model: 'TestModel',
-        osVersion: '14',
-      );
+    brand: 'TestBrand',
+    model: 'TestModel',
+    osVersion: '14',
+  );
 
   @override
   String getPlatformName() => slot;
@@ -186,9 +186,7 @@ void main() {
   });
 
   group('DeviceRestrictionCoordinator & Eviction Watcher', () {
-    test(
-        'binds new device, enforces mismatch, and emits eviction on unbind/replace',
-        () async {
+    test('binds new device, enforces mismatch, and emits eviction on unbind/replace', () async {
       final repo = _InMemoryDeviceRepository();
       final coordA = DeviceRestrictionCoordinator(
         deviceRepository: repo,
@@ -238,8 +236,9 @@ void main() {
 
       // Also verify eviction when replaced directly by another device
       final replaceEvents = <DeviceEvictionEvent>[];
-      final replaceSub =
-          coordA.watchDeviceEviction('user-1').listen(replaceEvents.add);
+      final replaceSub = coordA
+          .watchDeviceEviction('user-1')
+          .listen(replaceEvents.add);
       await Future<void>.delayed(const Duration(milliseconds: 10));
 
       repo.pushRemoteState(

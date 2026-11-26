@@ -1,3 +1,10 @@
+## 1.0.1
+
+- **Dependency Compatibility**: Widened version constraints to support latest stable releases (`android_id: >=0.5.1 <2.0.0`, `cloud_firestore: >=5.5.0 <8.0.0`, `device_info_plus: >=12.1.0 <14.0.0`, `supabase: >=2.6.0 <3.0.0`) while preserving full backward compatibility.
+- **Static Analysis & Lint Cleanup**: Converted all `DeviceRestrictionException` constructors in `device_restriction_exceptions.dart` to Dart `super` parameters (`use_super_parameters`).
+- **100% API Documentation**: Documented abstract constructors on `DeviceIdProvider` and `DeviceRepository`.
+- **Documentation Upgrade**: Revamped `README.md` with architecture diagrams, security rules, multi-slot internals, custom backend/provider guides, and error-handling matrix.
+
 ## 1.0.0
 
 **Initial `device_binding_kit` Release — Dual Firebase + Supabase Backends & Realtime Session Eviction**

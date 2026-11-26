@@ -46,11 +46,8 @@ class DeviceAlreadyBoundException extends DeviceRestrictionException {
   /// Creates a [DeviceAlreadyBoundException].
   const DeviceAlreadyBoundException({
     required this.boundToEmail,
-    required String message,
-  }) : super(
-         message: message,
-         type: DeviceRestrictionErrorType.deviceAlreadyBound,
-       );
+    required super.message,
+  }) : super(type: DeviceRestrictionErrorType.deviceAlreadyBound);
 }
 
 /// Thrown during login when a different physical device attempts to access an
@@ -66,18 +63,15 @@ class DeviceMismatchException extends DeviceRestrictionException {
   const DeviceMismatchException({
     required this.expectedDeviceId,
     required this.actualDeviceId,
-    required String message,
-  }) : super(message: message, type: DeviceRestrictionErrorType.deviceMismatch);
+    required super.message,
+  }) : super(type: DeviceRestrictionErrorType.deviceMismatch);
 }
 
 /// Thrown when the platform provider cannot read a valid hardware identifier.
 class DeviceIdNotFoundException extends DeviceRestrictionException {
   /// Creates a [DeviceIdNotFoundException].
-  const DeviceIdNotFoundException({required String message})
-    : super(
-        message: message,
-        type: DeviceRestrictionErrorType.deviceIdNotFound,
-      );
+  const DeviceIdNotFoundException({required super.message})
+    : super(type: DeviceRestrictionErrorType.deviceIdNotFound);
 }
 
 /// Thrown when a platform-specific provider is called on an unsupported OS.
@@ -88,9 +82,6 @@ class PlatformNotSupportedException extends DeviceRestrictionException {
   /// Creates a [PlatformNotSupportedException].
   const PlatformNotSupportedException({
     required this.platform,
-    required String message,
-  }) : super(
-         message: message,
-         type: DeviceRestrictionErrorType.platformNotSupported,
-       );
+    required super.message,
+  }) : super(type: DeviceRestrictionErrorType.platformNotSupported);
 }

@@ -7,6 +7,9 @@ import '../models/user_info.dart';
 /// `SupabaseDeviceRepository` (Supabase). Custom backends can implement this
 /// interface directly and pass it to `DeviceRestrictionCoordinator`.
 abstract class DeviceRepository {
+  /// Creates a [DeviceRepository].
+  const DeviceRepository();
+
   /// Returns the current [DeviceBinding] for [userId] on [platform] slot
   /// (e.g. `"android_debug"`, `"android_release"`, or `"desktop"`), or `null`
   /// if unbound.

@@ -72,20 +72,23 @@ class FirestoreDeviceRepository implements DeviceRepository {
       // Legacy migration: old "android" slot -> current Android slot.
       if (platform.startsWith('android') && data.containsKey('android')) {
         final legacyRaw = data['android'];
-        final legacyData =
-            legacyRaw is Map ? Map<String, dynamic>.from(legacyRaw) : null;
+        final legacyData = legacyRaw is Map
+            ? Map<String, dynamic>.from(legacyRaw)
+            : null;
         final legacyId = legacyData?['deviceId'] as String?;
         if (legacyId != null && legacyId.isNotEmpty) {
           final targetRaw = data[platform];
-          final targetData =
-              targetRaw is Map ? Map<String, dynamic>.from(targetRaw) : null;
+          final targetData = targetRaw is Map
+              ? Map<String, dynamic>.from(targetRaw)
+              : null;
           final targetId = targetData?['deviceId'] as String?;
           if (targetId == null || targetId.isEmpty) {
             await _userDoc(userId).set({
               platform: {
                 'deviceId': legacyId,
-                'buildMode':
-                    platform == 'android_release' ? 'release' : 'debug',
+                'buildMode': platform == 'android_release'
+                    ? 'release'
+                    : 'debug',
                 'boundAt': legacyData!['boundAt'],
                 'lastActive': FieldValue.serverTimestamp(),
                 'isPermanent': legacyData['isPermanent'] ?? true,
