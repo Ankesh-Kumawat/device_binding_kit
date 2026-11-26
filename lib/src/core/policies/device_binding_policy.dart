@@ -1,61 +1,44 @@
-// 🔐 Device Binding Policy
-// Defines rules for device binding (permanent binding policy)
-
 import '../models/device_binding.dart';
 
+/// Policy rules governing when a device can be bound or used for login.
 class DeviceBindingPolicy {
+  /// Creates a [DeviceBindingPolicy].
   const DeviceBindingPolicy();
 
-  /// Check if a new device can be bound
-  /// Returns true only if no device is currently bound (deviceId is null)
+  /// Returns `true` only when no device is currently bound to the slot.
   bool canBind(DeviceBinding? existingBinding, String newDeviceId) {
-    // If no existing binding, allow binding
     if (existingBinding == null) {
       return true;
     }
 
-    // If existing binding has no deviceId (null), allow binding
-    if (existingBinding.deviceId.isEmpty) {
+    if (existingBinding.deviceId.trim().isEmpty) {
       return true;
     }
 
-    // If device is already bound, do not allow re-binding
     return false;
   }
 
-  /// Check if login is allowed for the current device
-  /// Returns true if:
-  /// 1. No device is bound yet (first-time login)
-  /// 2. Current device matches the bound device
+  /// Returns `true` when no device is bound yet or [currentDeviceId] matches
+  /// the existing bound device ID.
   bool canLogin(DeviceBinding? existingBinding, String currentDeviceId) {
-    // If no existing binding, allow login (will bind on first login)
     if (existingBinding == null) {
       return true;
     }
 
-    // If existing binding has no deviceId (null), allow login
-    if (existingBinding.deviceId.isEmpty) {
+    if (existingBinding.deviceId.trim().isEmpty) {
       return true;
     }
 
-    // If current device matches bound device, allow login
-    if (existingBinding.deviceId == currentDeviceId) {
-      return true;
-    }
-
-    // Device mismatch - deny login
-    return false;
+    return existingBinding.deviceId.trim() == currentDeviceId.trim();
   }
 
-  /// Check if device binding is permanent
-  /// In this policy, all bindings are permanent
+  /// Returns whether [binding] is marked permanent.
   bool isPermanentBinding(DeviceBinding binding) {
     return binding.isPermanent;
   }
 
-  /// Check if device replacement is allowed
-  /// In this policy, device replacement is NOT allowed
+  /// Returns whether client-side automatic device replacement is permitted.
   bool canReplaceDevice(DeviceBinding existingBinding) {
-    return false; // Permanent binding - no replacement
+    return false;
   }
 }

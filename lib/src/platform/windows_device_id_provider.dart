@@ -1,31 +1,21 @@
-// 🔐 Windows Device ID Provider
-// Retrieves Windows device identifier
-
 import 'dart:io';
-import 'package:flutter/foundation.dart';
-import 'package:device_info_plus/device_info_plus.dart';
-import 'device_id_provider.dart';
-import '../core/models/device_metadata.dart';
-import '../core/exceptions/device_restriction_exceptions.dart';
 
-/// Retrieves Windows device identifier using device_info_plus.
+import 'package:device_info_plus/device_info_plus.dart';
+
+import '../core/exceptions/device_restriction_exceptions.dart';
+import '../core/models/device_metadata.dart';
+import 'device_id_provider.dart';
+
+/// Retrieves the Windows hardware machine identifier via `device_info_plus`.
 ///
-/// This provider uses the Windows device ID which is unique to the device.
-/// The ID is hardware-based and persists across app reinstalls.
-///
-/// Example:
-/// ```dart
-/// final provider = WindowsDeviceIdProvider();
-/// final deviceId = await provider.getDeviceId();
-/// ```
-///
-/// Throws [PlatformNotSupportedException] if used on non-Windows platforms.
-/// Throws [DeviceIdNotFoundException] if the device ID cannot be retrieved.
+/// Throws [PlatformNotSupportedException] on non-Windows platforms and
+/// [DeviceIdNotFoundException] when the device ID cannot be read.
 class WindowsDeviceIdProvider implements DeviceIdProvider {
   final DeviceInfoPlugin _deviceInfo;
 
+  /// Creates a [WindowsDeviceIdProvider].
   WindowsDeviceIdProvider({DeviceInfoPlugin? deviceInfo})
-      : _deviceInfo = deviceInfo ?? DeviceInfoPlugin();
+    : _deviceInfo = deviceInfo ?? DeviceInfoPlugin();
 
   @override
   Future<String> getDeviceId() async {
@@ -46,13 +36,9 @@ class WindowsDeviceIdProvider implements DeviceIdProvider {
         );
       }
 
-      debugPrint('💻 Windows Device Info:');
-      debugPrint('   Device ID: $deviceId');
-      debugPrint('   Computer Name: ${windowsInfo.computerName}');
-
       return deviceId;
     } catch (e) {
-      debugPrint('❌ Error getting Windows device ID: $e');
+      if (e is DeviceIdNotFoundException) rethrow;
       throw DeviceIdNotFoundException(
         message: 'Failed to retrieve Windows device information: $e',
       );

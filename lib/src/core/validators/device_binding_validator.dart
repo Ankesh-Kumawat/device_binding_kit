@@ -1,27 +1,25 @@
-// 🔐 Device Binding Validator
-// Validates device binding operations
-
 import '../models/device_binding.dart';
 import '../models/validation_result.dart';
 import '../policies/device_binding_policy.dart';
 
+/// Validates device binding and login checks against a [DeviceBindingPolicy].
 class DeviceBindingValidator {
+  /// Policy evaluated by this validator.
   final DeviceBindingPolicy policy;
 
-  const DeviceBindingValidator({
-    required this.policy,
-  });
+  /// Creates a [DeviceBindingValidator].
+  const DeviceBindingValidator({required this.policy});
 
-  /// Validate if a device can be bound
+  /// Validates whether [newDeviceId] can claim [platform].
   ValidationResult validateBinding({
     required DeviceBinding? existingBinding,
     required String newDeviceId,
     required String platform,
   }) {
-    // Check if binding is allowed by policy
     if (!policy.canBind(existingBinding, newDeviceId)) {
       return ValidationResult.invalid(
-        errorMessage: '🚫 Device Already Bound!\n\n'
+        errorMessage:
+            'Device Already Bound!\n\n'
             'This account is permanently bound to another $platform device.\n'
             'Device binding cannot be changed.',
         type: ValidationResultType.deviceAlreadyBound,
@@ -31,25 +29,23 @@ class DeviceBindingValidator {
     return ValidationResult.valid();
   }
 
-  /// Validate if login is allowed for the current device
+  /// Validates whether [currentDeviceId] is allowed to log in on [platform].
   ValidationResult validateLogin({
     required DeviceBinding? existingBinding,
     required String currentDeviceId,
     required String platform,
   }) {
-    // Check if login is allowed by policy
     if (!policy.canLogin(existingBinding, currentDeviceId)) {
       return ValidationResult.invalid(
-        errorMessage: '🚫 Device Not Matched!\n\n'
-            'This account is permanently bound to another $platform device.\n'
-            'You cannot login from a different device.\n\n'
-            'Premium Plan: 1 Android + 1 Desktop (Permanent Binding)',
+        errorMessage:
+            'Device Not Matched!\n\n'
+            'This account is bound to another $platform device.\n'
+            'You cannot log in from a different device.',
         type: ValidationResultType.deviceMismatch,
       );
     }
 
-    // Check if this is first-time binding
-    if (existingBinding == null || existingBinding.deviceId.isEmpty) {
+    if (existingBinding == null || existingBinding.deviceId.trim().isEmpty) {
       return ValidationResult.invalid(
         errorMessage: 'First-time binding required',
         type: ValidationResultType.firstTimeBinding,

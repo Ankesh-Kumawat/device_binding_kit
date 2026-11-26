@@ -1,56 +1,32 @@
-// 🔐 Device Auth User Info
-// Carries user metadata to be stored at the document level in Firestore.
-// Enables admin filtering by userName/email and supports arbitrary custom fields.
-
-/// Holds user metadata to be stored alongside device bindings in Firestore.
+/// Holds user metadata stored alongside device bindings in Firestore or Supabase.
 ///
-/// Stored at the **document level** (not inside platform slots) so that admins
-/// can query and filter users directly from the `user_devices` collection.
+/// Stored at the top level of the user's record (not inside platform slots) so
+/// admins can query and filter users directly from the `user_devices` collection
+/// or table.
 ///
-/// The [customFields] map is fully open-ended — pass any extra data your app
+/// The [customFields] map is open-ended — pass any extra metadata your app
 /// needs (e.g. subscription plan, role, referral code).
-///
-/// Example — basic:
-/// ```dart
-/// DeviceAuthUserInfo(userName: 'Rahul Sharma', email: 'rahul@example.com')
-/// ```
-///
-/// Example — with custom fields:
-/// ```dart
-/// DeviceAuthUserInfo(
-///   userName: 'Rahul Sharma',
-///   email: 'rahul@example.com',
-///   customFields: {
-///     'subscriptionPlan': 'premium',
-///     'role': 'user',
-///     'referralCode': 'ABC123',
-///   },
-/// )
-/// ```
 class DeviceAuthUserInfo {
-  /// Display name of the user (e.g. from Firebase Auth `displayName`).
+  /// Display name of the user (for example, from your auth provider).
   final String? userName;
 
   /// Email address of the user.
   final String? email;
 
-  /// Any extra fields the app wants to store alongside device data.
+  /// Arbitrary key/value metadata stored alongside device bindings.
   ///
-  /// Values must be Firestore-compatible types (String, num, bool,
-  /// DateTime, List, Map, or null).
+  /// Values should be JSON/Firestore-compatible primitives, lists, or maps.
   final Map<String, dynamic> customFields;
 
+  /// Creates a [DeviceAuthUserInfo].
   const DeviceAuthUserInfo({
     this.userName,
     this.email,
     this.customFields = const {},
   });
 
-  /// Returns a Firestore-ready map of only the non-null top-level fields,
-  /// merged with [customFields].
-  ///
-  /// This is used with [SetOptions(merge: true)] so existing fields are
-  /// preserved and only provided fields are overwritten.
+  /// Returns a flat map of non-null top-level fields merged with [customFields],
+  /// suitable for merging into a Firestore `user_devices` document.
   Map<String, dynamic> toFirestoreMap() {
     return {
       if (userName != null) 'userName': userName,
@@ -59,7 +35,11 @@ class DeviceAuthUserInfo {
     };
   }
 
+  /// Alias for [toFirestoreMap] when serializing user metadata generically.
+  Map<String, dynamic> toMetadataMap() => toFirestoreMap();
+
   @override
   String toString() =>
-      'DeviceAuthUserInfo(userName: $userName, email: $email, customFields: $customFields)';
+      'DeviceAuthUserInfo(userName: $userName, email: $email, '
+      'customFields: $customFields)';
 }
