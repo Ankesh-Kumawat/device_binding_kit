@@ -2,7 +2,7 @@ name: device_binding_kit
 description: >-
   Single-device login restriction, dual-slot hardware binding, and realtime
   session eviction for Flutter apps using Firebase Firestore or Supabase.
-version: 1.0.1
+version: 1.0.2
 homepage: https://github.com/Ankesh-Kumawat/device_binding_kit
 repository: https://github.com/Ankesh-Kumawat/device_binding_kit
 issue_tracker: https://github.com/Ankesh-Kumawat/device_binding_kit/issues

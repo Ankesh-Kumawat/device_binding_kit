@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:supabase/supabase.dart';
 
@@ -104,14 +106,58 @@ class SupabaseDeviceRepository implements DeviceRepository {
 
   @override
   Stream<DeviceBinding?> watchBinding(String userId, String platform) {
-    return client
-        .from(tableName)
-        .stream(primaryKey: const ['user_id'])
-        .eq('user_id', userId)
-        .map((rows) {
-          if (rows.isEmpty) return null;
-          return _parseSlot(rows.first[platform], platform);
-        });
+    late final StreamController<DeviceBinding?> controller;
+    StreamSubscription<DeviceBinding?>? sub;
+    Timer? retryTimer;
+    var cancelled = false;
+    var backoffSeconds = 5;
+
+    void subscribe() {
+      if (cancelled) return;
+      sub?.cancel();
+      sub = client
+          .from(tableName)
+          .stream(primaryKey: const ['user_id'])
+          .eq('user_id', userId)
+          .map((rows) {
+            if (rows.isEmpty) return null;
+            return _parseSlot(rows.first[platform], platform);
+          })
+          .listen(
+            (binding) {
+              backoffSeconds = 5;
+              if (!controller.isClosed) {
+                controller.add(binding);
+              }
+            },
+            onError: (Object error, StackTrace stackTrace) {
+              if (cancelled) return;
+              debugPrint(
+                '⚠️ [SupabaseDeviceRepository] Realtime stream error ($error), '
+                'retrying in ${backoffSeconds}s...',
+              );
+              sub?.cancel();
+              sub = null;
+              retryTimer?.cancel();
+              retryTimer = Timer(Duration(seconds: backoffSeconds), subscribe);
+              backoffSeconds = (backoffSeconds * 2).clamp(5, 60);
+            },
+            cancelOnError: false,
+          );
+    }
+
+    controller = StreamController<DeviceBinding?>(
+      onListen: subscribe,
+      onCancel: () async {
+        cancelled = true;
+        retryTimer?.cancel();
+        retryTimer = null;
+        await sub?.cancel();
+        sub = null;
+      },
+    );
+
+    return controller.stream;
   }
 
   @override

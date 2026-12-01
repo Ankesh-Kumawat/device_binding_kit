@@ -1,3 +1,8 @@
+## 1.0.2
+
+- **Resilient Supabase Realtime Eviction**: Wrapped `SupabaseDeviceRepository.watchBinding` in a `StreamController` with automatic exponential-backoff reconnect (`5s → 10s → 20s → max 60s`) on `RealtimeSubscribeException` / WebSocket timeouts, with clean `onCancel` teardown.
+- **Safe Eviction Stream Guard**: Guarded `DeviceRestrictionCoordinator.watchDeviceEviction` stream consumption against unhandled stream errors.
+
 ## 1.0.1
 
 - **Dependency Compatibility**: Widened version constraints to support latest stable releases (`android_id: >=0.5.1 <2.0.0`, `cloud_firestore: >=5.5.0 <8.0.0`, `device_info_plus: >=12.1.0 <14.0.0`, `supabase: >=2.6.0 <3.0.0`) while preserving full backward compatibility.

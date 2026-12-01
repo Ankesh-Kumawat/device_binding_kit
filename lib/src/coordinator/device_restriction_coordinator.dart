@@ -177,37 +177,44 @@ class DeviceRestrictionCoordinator {
     final mySlot = deviceIdProvider.getPlatformName();
     var hadValidBinding = false;
 
-    await for (final binding in deviceRepository.watchBinding(userId, mySlot)) {
-      final boundId = binding?.deviceId.trim() ?? '';
+    try {
+      await for (final binding in deviceRepository.watchBinding(
+        userId,
+        mySlot,
+      )) {
+        final boundId = binding?.deviceId.trim() ?? '';
 
-      if (boundId.isNotEmpty && boundId == myDeviceId) {
-        hadValidBinding = true;
-        continue;
-      }
+        if (boundId.isNotEmpty && boundId == myDeviceId) {
+          hadValidBinding = true;
+          continue;
+        }
 
-      if (boundId.isNotEmpty && boundId != myDeviceId) {
-        yield DeviceEvictionEvent(
-          userId: userId,
-          platform: mySlot,
-          currentDeviceId: myDeviceId,
-          activeDeviceId: boundId,
-          reason: DeviceEvictionReason.replacedByAnotherDevice,
-          detectedAt: DateTime.now(),
-        );
-        return;
-      }
+        if (boundId.isNotEmpty && boundId != myDeviceId) {
+          yield DeviceEvictionEvent(
+            userId: userId,
+            platform: mySlot,
+            currentDeviceId: myDeviceId,
+            activeDeviceId: boundId,
+            reason: DeviceEvictionReason.replacedByAnotherDevice,
+            detectedAt: DateTime.now(),
+          );
+          return;
+        }
 
-      if (evictOnUnbind && hadValidBinding && boundId.isEmpty) {
-        yield DeviceEvictionEvent(
-          userId: userId,
-          platform: mySlot,
-          currentDeviceId: myDeviceId,
-          activeDeviceId: null,
-          reason: DeviceEvictionReason.unboundByAdmin,
-          detectedAt: DateTime.now(),
-        );
-        return;
+        if (evictOnUnbind && hadValidBinding && boundId.isEmpty) {
+          yield DeviceEvictionEvent(
+            userId: userId,
+            platform: mySlot,
+            currentDeviceId: myDeviceId,
+            activeDeviceId: null,
+            reason: DeviceEvictionReason.unboundByAdmin,
+            detectedAt: DateTime.now(),
+          );
+          return;
+        }
       }
+    } catch (e) {
+      debugPrint('watchDeviceEviction stream closed with notice: $e');
     }
   }
 }
